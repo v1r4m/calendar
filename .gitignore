@@ -1,18 +1,33 @@
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Secrets / credentials
+*.log
+.DS_Store
 .env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# 예전 Flask 버전의 로컬 시크릿/상태 (더 이상 안 씀)
 credentials.json
 token.json
-*.token.json
-
-# 큐레이션 상태 (로컬 런타임 데이터; 배포 시 서버로 복사)
-hidden.json
 categories.json
-
-# OS
-.DS_Store
+hidden.json

@@ -1,0 +1,24 @@
+# 컨테이너 내부 plain HTTP. TLS·도메인 라우팅은 Coolify 프록시(Traefik)가 담당한다.
+{
+	admin off
+	auto_https off
+	servers {
+		# Traefik 이 넘겨준 X-Forwarded-For(실제 접속 IP)를 유지 — 로그인 시도 제한이 IP 기준
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	root * /var/www/html/public
+	encode gzip
+
+	header {
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	php_fastcgi 127.0.0.1:9000
+	file_server
+}
