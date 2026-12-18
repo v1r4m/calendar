@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['title', 'memo', 'start_date', 'end_date', 'owner_id'])]
+#[Fillable(['title', 'memo', 'start_date', 'end_date', 'start_time', 'end_time', 'owner_id'])]
 class Event extends Model
 {
     protected function casts(): array
@@ -41,6 +41,16 @@ class Event extends Model
         return $this->owner?->color;
     }
 
+    /** 칸에 보이는 시간: "19:00" 또는 "19:00–21:00", 없으면 null */
+    public function timeLabel(): ?string
+    {
+        if (! $this->start_time) {
+            return null;
+        }
+
+        return $this->end_time ? $this->start_time.'–'.$this->end_time : $this->start_time;
+    }
+
     public function ownerLabel(): string
     {
         return $this->owner?->name ?? '함께';
@@ -55,6 +65,8 @@ class Event extends Model
             'memo' => $this->memo,
             'start_date' => $this->start_date->toDateString(),
             'end_date' => $this->end_date->toDateString(),
+            'start_time' => $this->start_time,
+            'end_time' => $this->end_time,
             'owner_id' => $this->owner_id,
         ];
     }

@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('calendar_id')->constrained()->cascadeOnDelete();
             $table->string('title', 100);
             $table->text('memo')->nullable();
-            // 날짜만 (양 끝 포함). 시간은 제목에 적는다: "저녁 7시 회식"
+            // 날짜 (양 끝 포함). 시간은 add_times 마이그레이션에서 선택 입력으로 추가
             $table->date('start_date');
             $table->date('end_date');
             // 누구 일정인지: 멤버 id, null = 함께

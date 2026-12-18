@@ -169,6 +169,33 @@ class SharedCalendarTest extends TestCase
         $this->assertSame(0, Event::count());
     }
 
+    public function test_optional_times(): void
+    {
+        $this->as($this->user('나', Calendar::create(['name' => '우리'])));
+
+        $this->post('/events', [
+            'title' => '회식', 'owner_id' => '',
+            'start_date' => '2026-10-15', 'end_date' => '2026-10-15',
+            'start_time' => '19:00', 'end_time' => '21:30',
+        ])->assertRedirect();
+        $event = Event::sole();
+        $this->assertSame('19:00–21:30', $event->timeLabel());
+        $this->get('/?year=2026&month=10')->assertSee('19:00');
+
+        // 시간 지우면 하루 종일, 종료 시간만 있으면 버린다
+        $this->put("/events/{$event->id}", [
+            'title' => '회식', 'start_date' => '2026-10-15', 'end_date' => '2026-10-15', 'end_time' => '21:00',
+        ])->assertRedirect();
+        $this->assertNull($event->fresh()->start_time);
+        $this->assertNull($event->fresh()->end_time);
+
+        // 같은 날 종료가 시작보다 이르면 거절
+        $this->post('/events', [
+            'title' => 'x', 'start_date' => '2026-10-15', 'end_date' => '2026-10-15',
+            'start_time' => '19:00', 'end_time' => '18:00',
+        ])->assertSessionHasErrors('end_time');
+    }
+
     public function test_other_calendars_are_invisible(): void
     {
         $ours = Calendar::create(['name' => 'ours']);

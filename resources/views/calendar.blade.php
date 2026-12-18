@@ -64,11 +64,13 @@
                 <button type="button" class="event {{ $ev->isTogether() ? 'together' : '' }}"
                         @unless ($ev->isTogether()) style="--c: {{ $ev->color() }}" @endunless
                         data-event="{{ json_encode($ev->toFormData()) }}"
-                        title="{{ $ev->title }} · {{ $ev->ownerLabel() }}">
+                        title="{{ $ev->timeLabel() ? $ev->timeLabel().' ' : '' }}{{ $ev->title }} · {{ $ev->ownerLabel() }}">
                   @if ($ev->isTogether())
                     @include('partials.dots')
                   @endif
+                  @if ($ev->timeLabel())<span class="etime">{{ $ev->start_time }}</span>@endif
                   <span class="etitle">{{ $ev->title }}</span>
+                  @if ($ev->timeLabel())<span class="etime-full">{{ $ev->timeLabel() }}</span>@endif
                 </button>
               @endforeach
             </div>
@@ -113,6 +115,10 @@
           <div class="row">
             <label>시작<input type="date" name="start_date" required /></label>
             <label>종료<input type="date" name="end_date" required /></label>
+          </div>
+          <div class="row">
+            <label>시작 시간<input type="time" name="start_time" /></label>
+            <label>종료 시간<input type="time" name="end_time" /></label>
           </div>
 
           <textarea name="memo" rows="3" maxlength="2000" placeholder="메모"></textarea>
@@ -160,6 +166,8 @@
           f.memo.value = ev.memo || "";
           f.start_date.value = ev.start_date;
           f.end_date.value = ev.end_date;
+          f.start_time.value = ev.start_time || "";
+          f.end_time.value = ev.end_time || "";
           // 나간 멤버의 일정이면 고를 수 있는 사람이 없으니 '함께'로
           (form.querySelector('[name=owner_id][value="' + (ev.owner_id || "") + '"]') ||
             form.querySelector('[name=owner_id][value=""]')).checked = true;

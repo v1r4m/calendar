@@ -72,13 +72,25 @@ class CalendarController extends Controller
             'memo' => ['nullable', 'string', 'max:2000'],
             'start_date' => ['required', 'date_format:Y-m-d'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'start_time' => ['nullable', 'date_format:H:i'],
+            'end_time' => ['nullable', 'date_format:H:i', function ($attr, $value, $fail) use ($request) {
+                if ($request->start_date === $request->end_date && $request->start_time && $value < $request->start_time) {
+                    $fail('종료 시간은 시작 시간 이후여야 해요.');
+                }
+            }],
             // 같은 캘린더 멤버만 (null = 함께)
             'owner_id' => ['nullable', Rule::exists('users', 'id')->where('calendar_id', $request->user()->calendar_id)],
         ], [], [
-            'title' => '제목', 'start_date' => '시작일', 'end_date' => '종료일',
+            'title' => '제목', 'start_date' => '시작일', 'end_date' => '종료일', 'start_time' => '시작 시간', 'end_time' => '종료 시간',
         ]);
 
-        return $data + ['owner_id' => null];
+        $data += ['owner_id' => null, 'start_time' => null, 'end_time' => null];
+        // 시작 시간 없이 종료 시간만 있는 건 의미가 없다
+        if (! $data['start_time']) {
+            $data['end_time'] = null;
+        }
+
+        return $data;
     }
 
     /** '함께' 모바일 칩의 왼쪽 선: 멤버 색을 위아래로 나눈 그라데이션 */

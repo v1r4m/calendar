@@ -110,6 +110,10 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .event:hover { background: color-mix(in srgb, var(--c) 26%, #fff); }
 .event .etitle { overflow: hidden; text-overflow: ellipsis; }
+.event .etime { flex: 0 0 auto; color: #6f6e69; font-variant-numeric: tabular-nums; font-size: 11px; }
+.event .etime-full { display: none; }
+.day-events .event .etime { display: none; }
+.day-events .event .etime-full { display: inline; margin-left: auto; padding-left: 8px; flex: 0 0 auto; color: #6f6e69; font-size: 13px; font-variant-numeric: tabular-nums; }
 
 /* 함께: 멤버 색 점을 살짝 겹쳐서 */
 .dots { display: inline-flex; flex: 0 0 auto; align-items: center; }

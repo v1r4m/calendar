@@ -52,7 +52,7 @@ class MonthGrid
         }
 
         // 먼저 시작한(여러 날 걸친) 일정이 위로, 같으면 등록 순
-        $sort = fn (Event $a, Event $b) => [$a->start_date, $a->id] <=> [$b->start_date, $b->id];
+        $sort = fn (Event $a, Event $b) => [$a->start_date, (string) $a->start_time, $a->id] <=> [$b->start_date, (string) $b->start_time, $b->id];
 
         $today = CarbonImmutable::today();
         $weeks = [];
