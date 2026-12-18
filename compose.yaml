@@ -1,0 +1,33 @@
+# 로컬 실행용 (PHP 설치 없이). http://localhost:8000 (포트는 .env 의 WEB_PORT 로 변경)
+#   docker compose run --rm app composer install
+#   docker compose run --rm app php artisan migrate
+#   docker compose up
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: calendar-app:latest
+    # .env 는 바인드마운트된 프로젝트에서 라라벨이 직접 읽는다
+    # (env_file 로 주입하면 phpunit 의 테스트 환경변수를 덮어써 버림)
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - internal
+
+  web:
+    image: caddy:2
+    depends_on:
+      - app
+    ports:
+      - "${WEB_PORT:-8000}:5000"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+    networks:
+      - internal
+
+networks:
+  internal:

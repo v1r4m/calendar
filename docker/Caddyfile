@@ -1,0 +1,24 @@
+# 이 Caddy 는 내부에서 plain HTTP 로만 동작한다.
+# TLS 종료와 도메인 라우팅은 앞단의 공용 프록시(eta-caddy)가 담당한다.
+{
+	servers {
+		# eta-caddy 가 넘겨준 X-Forwarded-For(실제 접속 IP)를 유지 — 로그인 시도 제한이 IP 기준
+		trusted_proxies static private_ranges
+	}
+}
+
+# :5000 — eta-caddy 에 이미 있는 `reverse_proxy calendar:5000` 설정을 그대로 쓰기 위해
+:5000 {
+	root * /var/www/html/public
+	encode gzip
+
+	header {
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	php_fastcgi app:9000
+	file_server
+}
